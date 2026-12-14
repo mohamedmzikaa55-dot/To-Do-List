@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="A simple, professional to-do list that works offline.">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Todo">
+  <title>Todo — Simple Professional To-Do List</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="36" height="36" class="brand-mark">
+      <div>
+        <h1>Todo</h1>
+        <p>Simple &amp; professional</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="installBtn" class="btn btn-primary btn-sm" hidden>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+        <span class="btn-label">Install app</span>
+      </button>
+      <button id="themeBtn" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg id="themeIconSun" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg id="themeIconMoon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Stats -->
+    <section class="stats" aria-label="Task statistics">
+      <div class="stat"><strong id="statTotal">0</strong><span>Total</span></div>
+      <div class="stat"><strong id="statActive">0</strong><span>Active</span></div>
+      <div class="stat"><strong id="statDone">0</strong><span>Completed</span></div>
+      <div class="stat"><strong id="statOverdue" class="danger">0</strong><span>Overdue</span></div>
+    </section>
+    <div class="progress-wrap" aria-hidden="true">
+      <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+      <span id="progressText" class="progress-text">0% done</span>
+    </div>
+
+    <!-- Add task -->
+    <section class="card">
+      <h2 class="card-title">Add a task</h2>
+      <form id="taskForm" autocomplete="off">
+        <label class="visually-hidden" for="taskTitle">Task title</label>
+        <input id="taskTitle" class="input input-lg" type="text" placeholder="What needs to be done?" maxlength="200" required>
+        <div class="form-row">
+          <label>
+            <span>Priority</span>
+            <select id="taskPriority" class="input">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label>
+            <span>Due date</span>
+            <input id="taskDue" class="input" type="date">
+          </label>
+          <label>
+            <span>Category</span>
+            <input id="taskCategory" class="input" type="text" placeholder="e.g. Work, Home" maxlength="30" list="categoryList">
+            <datalist id="categoryList"></datalist>
+          </label>
+          <button class="btn btn-primary" type="submit">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add task
+          </button>
+        </div>
+        <label class="visually-hidden" for="taskNotes">Notes</label>
+        <input id="taskNotes" class="input" type="text" placeholder="Notes (optional)" maxlength="300">
+      </form>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="toolbar" aria-label="Filter and search tasks">
+      <div class="tabs" role="tablist" aria-label="Task filter">
+        <button class="tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button class="tab" data-filter="active" role="tab" aria-selected="false">Active</button>
+        <button class="tab" data-filter="completed" role="tab" aria-selected="false">Completed</button>
+      </div>
+      <div class="toolbar-tools">
+        <label class="search">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="visually-hidden">Search tasks</span>
+          <input id="searchInput" type="search" placeholder="Search…" aria-label="Search tasks">
+        </label>
+        <label class="sort">
+          <span class="visually-hidden">Sort tasks</span>
+          <select id="sortSelect" class="input input-sm" aria-label="Sort tasks">
+            <option value="created">Newest first</option>
+            <option value="due">Due date</option>
+            <option value="priority">Priority</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- Task list -->
+    <section class="card list-card">
+      <ul id="taskList" class="task-list"></ul>
+      <div id="emptyState" class="empty" hidden>
+        <svg aria-hidden="true" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.4 2.4 2.4 4.6-5"/></svg>
+        <h3 id="emptyTitle">No tasks yet</h3>
+        <p id="emptyText">Add your first task above to get started.</p>
+      </div>
+      <div id="listFooter" class="list-footer" hidden>
+        <span id="itemsLeft"></span>
+        <button id="clearDoneBtn" class="btn btn-ghost btn-sm" type="button">Clear completed</button>
+      </div>
+    </section>
+
+    <p class="hint">Your tasks are saved on this device and work offline. Install the app for quick access.</p>
+  </main>
+
+  <!-- Edit dialog -->
+  <dialog id="editDialog" class="dialog" aria-labelledby="editDialogTitle">
+    <form id="editForm" method="dialog">
+      <h2 id="editDialogTitle">Edit task</h2>
+      <input type="hidden" id="editId">
+      <label>
+        <span>Title</span>
+        <input id="editTitle" class="input" type="text" maxlength="200" required>
+      </label>
+      <label>
+        <span>Notes</span>
+        <input id="editNotes" class="input" type="text" maxlength="300">
+      </label>
+      <div class="form-row dialog-row">
+        <label>
+          <span>Priority</span>
+          <select id="editPriority" class="input">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <label>
+          <span>Due date</span>
+          <input id="editDue" class="input" type="date">
+        </label>
+        <label>
+          <span>Category</span>
+          <input id="editCategory" class="input" type="text" maxlength="30" list="categoryList">
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" id="editCancelBtn">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="editSaveBtn">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast / undo -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" class="toast-undo" type="button" hidden>Undo</button>
+  </div>
+
+  <noscript><p class="noscript">This app needs JavaScript enabled to run.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
